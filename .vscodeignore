@@ -17,3 +17,4 @@ stryker.config.json
 .editorconfig
 ARCHITECTURE.md
 CONTRIBUTING.md
+media/concepts/**
