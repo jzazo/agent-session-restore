@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "mutate": [
+    "src/**/*.ts",
+    "!src/**/*.spec.ts",
+    "!src/extension.ts",
+    "!src/**/index.ts",
+    "!src/**/*ProcessTree.ts",
+    "!src/**/sessionRegistry.ts",
+    "!src/terminal-snapshot/snapshotStore.ts",
+    "!src/terminal-snapshot/liveTerminals.ts",
+    "!src/terminal-snapshot/terminalTracker.ts",
+    "!src/restore/terminalRestorer.ts",
+    "!src/agents/terminalAgentDetector.ts",
+    "!src/agents/catalog.ts",
+    "!src/processes/processAlive.ts"
+  ],
+  "reporters": [
+    "html",
+    "clear-text",
+    "progress"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "thresholds": {
+    "high": 90,
+    "low": 75,
+    "break": 70
+  },
+  "incremental": false,
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ]
+}

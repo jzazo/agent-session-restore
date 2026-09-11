@@ -1,0 +1,126 @@
+{
+  "name": "agent-session-restore",
+  "displayName": "Agent Session Restore",
+  "description": "Remembers your integrated terminals and the AI coding agent session running in each one (Claude Code, Codex, Copilot CLI, Gemini CLI, OpenCode), and brings them back when VS Code reopens.",
+  "version": "0.1.0",
+  "publisher": "pratham",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/prathamps/agent-session-restore"
+  },
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "claude",
+    "claude code",
+    "codex",
+    "copilot",
+    "gemini",
+    "opencode",
+    "terminal",
+    "session",
+    "restore"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentSessionRestore.restoreNow",
+        "title": "Restore Saved Terminals and Agent Sessions",
+        "category": "Agent Session Restore"
+      },
+      {
+        "command": "agentSessionRestore.showSaved",
+        "title": "Show Saved Terminals",
+        "category": "Agent Session Restore"
+      }
+    ],
+    "configuration": {
+      "title": "Agent Session Restore",
+      "properties": {
+        "agentSessionRestore.autoRestore": {
+          "type": "boolean",
+          "default": true,
+          "description": "Recreate saved terminals and resume their agent sessions when the window opens."
+        },
+        "agentSessionRestore.pollIntervalSeconds": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "description": "How often to re-check which terminals are open and which agent runs in each."
+        },
+        "agentSessionRestore.executables": {
+          "type": "object",
+          "default": {
+            "claude": "claude",
+            "codex": "codex",
+            "copilot": "copilot",
+            "gemini": "gemini",
+            "opencode": "opencode"
+          },
+          "additionalProperties": false,
+          "properties": {
+            "claude": {
+              "type": "string",
+              "description": "Command used to resume a Claude Code session."
+            },
+            "codex": {
+              "type": "string",
+              "description": "Command used to resume a Codex CLI session."
+            },
+            "copilot": {
+              "type": "string",
+              "description": "Command used to resume a GitHub Copilot CLI session."
+            },
+            "gemini": {
+              "type": "string",
+              "description": "Command used to resume a Gemini CLI session."
+            },
+            "opencode": {
+              "type": "string",
+              "description": "Command used to resume a OpenCode session."
+            }
+          },
+          "description": "Command used to resume each agent, e.g. an absolute path or a wrapper script."
+        },
+        "agentSessionRestore.shellReadyTimeoutMs": {
+          "type": "number",
+          "default": 4000,
+          "minimum": 0,
+          "description": "Longest wait for a restored terminal's shell before the resume command is typed into it."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "check": "pnpm lint && pnpm test && pnpm compile",
+    "package": "pnpm check && vsce package --no-dependencies",
+    "install-local": "pnpm package && code --install-extension agent-session-restore-0.1.0.vsix",
+    "mutation": "stryker run"
+  },
+  "packageManager": "pnpm@10.32.1",
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.0.0",
+    "@stryker-mutator/vitest-runner": "^10.0.0",
+    "@types/node": "^22.20.2",
+    "@types/vscode": "1.93.0",
+    "@vscode/vsce": "^3.9.2",
+    "eslint": "^9.0.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.2.7"
+  },
+  "icon": "media/icon.png"
+}
