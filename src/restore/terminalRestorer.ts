@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as vscode from 'vscode';
 import { AgentId, AgentProvider, AgentSessionRecord, TerminalAgentDetector } from '../agents';
+import { shellKindFor } from '../agents/commandLine';
 import { restorableTerminals } from '../terminal-snapshot/liveTerminals';
 import { Snapshot, TerminalRecord } from '../terminal-snapshot/snapshot';
 import { Executables } from './executables';
@@ -35,7 +36,15 @@ export class TerminalRestorer {
     }
     this.log.info(`${action.kind}: "${action.record.name}" in ${action.record.cwd ?? 'default cwd'}`);
     if (action.record.agent !== undefined) {
-      await this.resumeAgent(terminal, action.record.agent);
+      await this.resumeSafely(terminal, action.record.agent);
+    }
+  }
+
+  private async resumeSafely(terminal: vscode.Terminal, agent: AgentSessionRecord): Promise<void> {
+    try {
+      await this.resumeAgent(terminal, agent);
+    } catch (error) {
+      this.log.warn(`"${terminal.name}": ${String(error)}`);
     }
   }
 
@@ -50,7 +59,9 @@ export class TerminalRestorer {
       this.log.info(`"${terminal.name}" already runs an agent; not resuming.`);
       return;
     }
-    const command = provider.resumeCommand(this.options.executables[agent.agent], agent);
+    const pid = await terminal.processId;
+    const shell = pid === undefined ? vscode.env.shell : this.detector.shellPathOf(pid) ?? vscode.env.shell;
+    const command = provider.resumeCommand(this.options.executables[agent.agent], agent, shellKindFor(shell));
     this.log.info(`"${terminal.name}": ${command}`);
     terminal.sendText(command, true);
   }
@@ -60,8 +71,7 @@ export class TerminalRestorer {
     if (shellPid === undefined) {
       return false;
     }
-    const sessionsByShell = await this.detector.sessionsByShell(new Set([shellPid]));
-    return sessionsByShell.has(shellPid);
+    return this.detector.hasLiveAgent(shellPid);
   }
 }
 
