@@ -57,6 +57,12 @@ had an agent. If a revived terminal still has the agent running (for example aft
 *Reload Window*), nothing is typed into it. Removals are only saved after a short settle
 delay, so a window shutdown never wipes the last good snapshot.
 
+VS Code can revive an agent's terminal with its shell name (for example `pwsh`) instead
+of its previous agent title. Named matches are reserved first; unmatched agent sessions
+reuse unclaimed generic shells only when those shells have no child processes. Custom-named
+and busy terminals are not repurposed. The saved working directory is restored before the
+agent resumes, even when the revived shell starts in another directory.
+
 ## Commands
 
 | Command | What it does |

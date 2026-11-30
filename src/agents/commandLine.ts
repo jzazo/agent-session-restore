@@ -49,6 +49,17 @@ function defaultShellKind(platform: NodeJS.Platform): ShellKind {
   return platform === 'win32' ? 'cmd' : 'posix';
 }
 
+export function withWorkingDirectory(command: string, cwd: string | undefined, shell: ShellKind): string {
+  if (cwd === undefined) {
+    return command;
+  }
+  const directory = shellQuote(cwd, shell);
+  if (shell === 'powershell') {
+    return `Set-Location -LiteralPath ${directory} -ErrorAction Stop; ${command}`;
+  }
+  return shell === 'cmd' ? `cd /d ${directory} && ${command}` : `cd -- ${directory} && ${command}`;
+}
+
 export function launchFlags(argv: readonly string[], policy: FlagPolicy): string[] {
   const kinds = flagKinds(policy);
   const tokens = argumentsOf(argv);

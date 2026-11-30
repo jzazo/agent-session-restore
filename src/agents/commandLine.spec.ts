@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FlagPolicy, launchFlags, programName, rebuildCommand, shellKindFor } from './commandLine';
+import { FlagPolicy, launchFlags, programName, rebuildCommand, shellKindFor, withWorkingDirectory } from './commandLine';
 
 const POLICY: FlagPolicy = {
   drop: ['--continue'],
@@ -13,6 +13,13 @@ describe('the flags of the original launch are carried over to the resume comman
   });
 
   describe('resume commands use the actual terminal shell rather than POSIX quoting on Windows', () => {
+    it('changes the directory safely when a revived shell starts somewhere else', () => {
+      expect(withWorkingDirectory('run', "C:\\dev's project", 'powershell'))
+        .toBe("Set-Location -LiteralPath 'C:\\dev''s project' -ErrorAction Stop; run");
+      expect(withWorkingDirectory('run', 'C:\\my project', 'cmd')).toBe('cd /d "C:\\my project" && run');
+      expect(withWorkingDirectory('run', '/my project', 'posix')).toBe("cd -- '/my project' && run");
+      expect(withWorkingDirectory('run', undefined, 'powershell')).toBe('run');
+    });
     it('uses the PowerShell call operator and escapes apostrophes without expanding shell expressions', () => {
       expect(rebuildCommand("C:\\Program Files\\Copilot\\copilot.exe", ['copilot', '--model', "dev's $(whoami)"], POLICY, ['--continue'], 'powershell'))
         .toBe("& 'C:\\Program Files\\Copilot\\copilot.exe' --continue --model 'dev''s $(whoami)'");

@@ -32,6 +32,17 @@ export class TerminalAgentDetector {
     });
   }
 
+  async idleShellPids(shellPids: ReadonlySet<number>): Promise<Set<number>> {
+    const nodes = await this.tree.nodes();
+    return new Set([...shellPids].filter((pid) => this.isIdleShell(pid, nodes)));
+  }
+
+  private isIdleShell(pid: number, nodes: readonly ProcessNode[]): boolean {
+    const name = programName(this.tree.argvOf(pid));
+    const shells = ['pwsh', 'powershell', 'cmd', 'bash', 'zsh', 'fish', 'sh'];
+    return shells.includes(name ?? '') && descendantsOf(new Set([pid]), nodes).length === 0;
+  }
+
   private describe(node: ProcessNode, fallbackCwd: string | undefined): ProcessInfo {
     return {
       ...node,

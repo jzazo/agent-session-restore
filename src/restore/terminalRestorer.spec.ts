@@ -47,6 +47,7 @@ function restorer(live = false): TerminalRestorer {
   const provider = new CopilotProvider({} as CopilotSessionRegistry);
   const detector = {
     hasLiveAgent: async () => live,
+    idleShellPids: async (pids: ReadonlySet<number>) => live ? new Set() : pids,
     shellPathOf: () => 'C:\\Program Files\\PowerShell\\7\\pwsh.exe',
   } as unknown as TerminalAgentDetector;
   return new TerminalRestorer(
@@ -84,6 +85,34 @@ describe('saved sessions are restored through VS Code APIs without window focus 
 
     expect(mocks.createTerminal).not.toHaveBeenCalled();
     expect(revived.sendText).not.toHaveBeenCalled();
+  });
+
+  it('reuses renamed PowerShell tabs and restores the saved agent directory before launching', async () => {
+    const first = terminal('pwsh');
+    const second = terminal('pwsh');
+    mocks.terminals = [first, second];
+    const saved = snapshot(SESSION, OTHER);
+    const inDirectory = { ...saved, terminals: saved.terminals.map((record) => ({ ...record, cwd: 'C:\\my project' })) };
+
+    await restorer().restore(inDirectory);
+
+    expect(mocks.createTerminal).not.toHaveBeenCalled();
+    expect(first.sendText).toHaveBeenCalledWith(
+      `Set-Location -LiteralPath 'C:\\my project' -ErrorAction Stop; & copilot --resume ${SESSION}`, true,
+    );
+    expect(second.sendText).toHaveBeenCalledWith(
+      `Set-Location -LiteralPath 'C:\\my project' -ErrorAction Stop; & copilot --resume ${OTHER}`, true,
+    );
+  });
+
+  it('does not repurpose a custom-named terminal even when its shell is idle', async () => {
+    const build = terminal('build');
+    mocks.terminals = [build];
+
+    await restorer().restore(snapshot(SESSION));
+
+    expect(mocks.createTerminal).toHaveBeenCalledTimes(1);
+    expect(build.sendText).not.toHaveBeenCalled();
   });
 
   it('skips legacy records with no exact ID and continues restoring the other terminals', async () => {

@@ -42,4 +42,16 @@ describe('terminal ownership is determined independently of a successful session
     expect((await detector.sessionsByShell(new Set([200]))).get(200)?.pid).toBe(200);
     expect(await detector.hasLiveAgent(200)).toBe(true);
   });
+
+  it('offers only known shells with no descendant processes for reuse', async () => {
+    const tree = treeWith(
+      { pid: 100, ppid: 1, argv: ['pwsh.exe'] },
+      { pid: 101, ppid: 1, argv: ['pwsh.exe'] },
+      { pid: 200, ppid: 101, argv: ['node.exe', 'build.js'] },
+      { pid: 300, ppid: 1, argv: ['copilot.exe'] },
+    );
+    const detector = new TerminalAgentDetector(tree, []);
+
+    expect(await detector.idleShellPids(new Set([100, 101, 300, 999]))).toEqual(new Set([100]));
+  });
 });

@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Reuse idle shells revived under generic names instead of creating duplicate agent tabs
+  when VS Code loses their previous titles. Reserve named terminals first and restore
+  the saved working directory before resuming.
+
 ### Added
 
 - Save open integrated terminals per workspace and recreate them on window open.
